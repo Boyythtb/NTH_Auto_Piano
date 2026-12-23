@@ -169,13 +169,13 @@ def _send_batch(events: list[tuple[int, int, bool]]):
     if not events:
         return
     arr = (INPUT * len(events))()
-    for i, (scan_code, vk, key_up) in enumerate(events):
+    for i, (scan_code, _vk, key_up) in enumerate(events):
         flags = KEYEVENTF_SCANCODE | (KEYEVENTF_KEYUP if key_up else 0)
         arr[i] = INPUT(
             type=INPUT_KEYBOARD,
             union=_INPUT_UNION(
                 ki=KEYBDINPUT(
-                    wVk=vk,
+                    wVk=0,
                     wScan=scan_code,
                     dwFlags=flags,
                     time=0,
@@ -283,8 +283,24 @@ def release_all_modifiers():
         _send_scan(SCAN_CODES[mod], key_up=True)
 
 
+def _get_process_name(hwnd) -> str:
+    pid = wintypes.DWORD()
+    user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+    hproc = kernel32.OpenProcess(0x1000, False, pid.value)  # PROCESS_QUERY_LIMITED_INFORMATION
+    if not hproc:
+        return ""
+    try:
+        buf = ctypes.create_unicode_buffer(512)
+        size = wintypes.DWORD(512)
+        if kernel32.QueryFullProcessImageNameW(hproc, 0, buf, ctypes.byref(size)):
+            return buf.value.lower()
+        return ""
+    finally:
+        kernel32.CloseHandle(hproc)
+
+
 def find_game_window():
-    """Tìm cửa sổ game Nghịch Thủy Hàn đang mở."""
+    """Tìm đúng cửa sổ game Nghịch Thủy Hàn (nshm.exe), không nhận nhầm IDE."""
     found = []
 
     EnumWindowsProc = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
@@ -298,8 +314,8 @@ def find_game_window():
         buf = ctypes.create_unicode_buffer(length + 1)
         user32.GetWindowTextW(hwnd, buf, length + 1)
         title = buf.value
-        lower = title.lower()
-        if "nghịch thủy hàn" in lower or "nghich thuy han" in lower or "justice" in lower:
+        proc = _get_process_name(hwnd)
+        if proc.endswith("\\nshm.exe") or title.strip().lower() in ("nghịch thủy hàn", "nghich thuy han"):
             found.append((hwnd, title))
         return True
 
