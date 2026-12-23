@@ -10,7 +10,7 @@ import uuid
 import webbrowser
 import webview
 
-APP_VERSION = "1.1.0"
+APP_VERSION = "1.2.0"
 GITHUB_REPO = "Boyythtb/NTH_Auto_Piano"
 
 from music_engine import (
