@@ -375,7 +375,7 @@ class MusicPlayer:
         self.transpose: int = 0
         self.auto_fold: bool = True
         self.auto_focus_game: bool = True
-        self.hold_ms: float = 20.0
+        self.hold_ms: float = 28.0
         self.max_polyphony: int = 3  # Giới hạn tối đa 3 nốt/nhịp để Cổ Cầm không bị rối & nuốt phím
 
         self._state: str = "stopped"  # 'stopped', 'playing', 'paused'
@@ -511,7 +511,7 @@ class MusicPlayer:
                             break
 
                 if combos:
-                    tap_chord(combos, hold_ms=self.hold_ms, strum_ms=6.0)
+                    tap_chord(combos, hold_ms=self.hold_ms, strum_ms=3.0)
 
                 self._emit_progress(active_midis)
                 last_ui_emit = now_wall
