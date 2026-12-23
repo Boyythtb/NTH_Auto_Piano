@@ -181,23 +181,19 @@ def _extract_notes_from_track(
 
 
 def suggest_best_transpose(midi_notes: list[int]) -> int:
-    """Tìm độ dịch tông (-12..+12) giữ tối đa nốt trong tầm C3-B5 (tránh gập quãng) và khớp phím trắng."""
+    """Tìm độ dịch tông (-6..+6) ưu tiên phím trắng C Major (giữ nguyên 0 nếu đã chuẩn C)."""
     if not midi_notes:
         return 0
     best_shift = 0
     best_score = -10**9
-    for shift in range(-12, 13):
+    for shift in range(-6, 7):
         score = 0
         for m in midi_notes:
             nm = m + shift
             if 48 <= nm <= 83:
-                score += 6
-            elif nm > 83:
-                score -= 10
-            else:
-                score -= 3
+                score += 2
             if (nm % 12) in NATURAL_PCS:
-                score += 3
+                score += 4
         if score > best_score or (score == best_score and abs(shift) < abs(best_shift)):
             best_score = score
             best_shift = shift
@@ -378,8 +374,7 @@ class MusicPlayer:
         self.transpose: int = 0
         self.auto_fold: bool = True
         self.auto_focus_game: bool = True
-        self.hold_ms: float = 28.0
-        self.max_polyphony: int = 4
+        self.hold_ms: float = 24.0
 
         self._state: str = "stopped"  # 'stopped', 'playing', 'paused'
         self._position_sec: float = 0.0
@@ -501,20 +496,16 @@ class MusicPlayer:
 
             target_t, midi_list = groups[idx]
             if self._position_sec >= target_t:
-                # Sắp xếp từ cao xuống thấp để ưu tiên giữ nốt giai điệu chính
-                sorted_midis = sorted(set(midi_list), reverse=True)
                 combos = []
                 active_midis = []
-                for m in sorted_midis:
+                for m in midi_list:
                     mapped_m, combo = self._resolve_combo(m)
                     if combo and combo not in combos:
                         combos.append(combo)
                         active_midis.append(mapped_m)
-                        if len(combos) >= self.max_polyphony:
-                            break
 
                 if combos:
-                    tap_chord(combos, hold_ms=self.hold_ms, strum_ms=0.0)
+                    tap_chord(combos, hold_ms=self.hold_ms)
 
                 self._emit_progress(active_midis)
                 last_ui_emit = now_wall

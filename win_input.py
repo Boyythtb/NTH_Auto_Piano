@@ -145,83 +145,64 @@ def parse_key_combo(combo: str):
     return mods, main_key
 
 
-# Hàng đợi tuần tự duy nhất để không bao giờ xảy ra xung đột nhả/giữ Shift giữa các nốt liên tiếp
-_input_queue: queue.Queue = queue.Queue()
+def tap_key_combo(combo: str, hold_ms: float = 24.0):
+    """Nhấn và nhả 1 phím hoặc tổ hợp phím trực tiếp (đúng nhịp tuyệt đối)."""
+    mods, main_key = parse_key_combo(combo)
+    if not main_key or main_key not in SCAN_CODES:
+        return False
+
+    mod_scans = [SCAN_CODES[m] for m in mods if m in SCAN_CODES]
+    main_scan = SCAN_CODES[main_key]
+
+    for sc in mod_scans:
+        _send_scan(sc, key_up=False)
+    if mod_scans:
+        time.sleep(0.006)
+
+    _send_scan(main_scan, key_up=False)
+    time.sleep(max(0.012, hold_ms / 1000.0))
+    _send_scan(main_scan, key_up=True)
+
+    if mod_scans:
+        time.sleep(0.005)
+        for sc in reversed(mod_scans):
+            _send_scan(sc, key_up=True)
+    return True
 
 
-def _input_worker():
-    while True:
-        combos, hold_ms, strum_ms = _input_queue.get()
-        try:
-            _execute_chord_sync(combos, hold_ms, strum_ms)
-        except Exception:
-            pass
-        finally:
-            _input_queue.task_done()
-
-
-_worker_thread = threading.Thread(target=_input_worker, daemon=True)
-_worker_thread.start()
-
-
-def _send_batch(events: list[tuple[int, int, bool]]):
-    """Gửi nhiều phím cùng lúc trong 1 lần gọi Win32 SendInput (độ trễ < 0.1ms)."""
-    if not events:
+def tap_chord(combos: list[str], hold_ms: float = 24.0, strum_ms: float = 0.0):
+    """Nhấn hợp âm trực tiếp theo đúng nhịp, tách nhóm Shift với phím thường."""
+    if not combos:
         return
-    arr = (INPUT * len(events))()
-    for i, (scan_code, _vk, key_up) in enumerate(events):
-        flags = KEYEVENTF_SCANCODE | (KEYEVENTF_KEYUP if key_up else 0)
-        arr[i] = INPUT(
-            type=INPUT_KEYBOARD,
-            union=_INPUT_UNION(
-                ki=KEYBDINPUT(
-                    wVk=0,
-                    wScan=scan_code,
-                    dwFlags=flags,
-                    time=0,
-                    dwExtraInfo=None,
-                )
-            ),
-        )
-    user32.SendInput(len(events), arr, ctypes.sizeof(INPUT))
+    if len(combos) == 1:
+        tap_key_combo(combos[0], hold_ms=hold_ms)
+        return
 
-
-def _execute_chord_sync(combos: list[str], hold_ms: float, strum_ms: float):
-    groups: dict[tuple[str, ...], list[tuple[int, int]]] = {}
+    groups: dict[tuple[str, ...], list[int]] = {}
     for c in combos:
         mods, main_key = parse_key_combo(c)
         if not main_key or main_key not in SCAN_CODES:
             continue
         key = tuple(mods)
-        groups.setdefault(key, []).append((SCAN_CODES[main_key], VK_MAP.get(main_key, 0)))
+        groups.setdefault(key, []).append(SCAN_CODES[main_key])
 
-    for mods, main_pairs in groups.items():
-        mod_pairs = [(SCAN_CODES[m], VK_MAP.get(m, 0)) for m in mods if m in SCAN_CODES]
-        if mod_pairs:
-            _send_batch([(sc, vk, False) for sc, vk in mod_pairs])
+    for mods, main_scans in groups.items():
+        mod_scans = [SCAN_CODES[m] for m in mods if m in SCAN_CODES]
+        for sc in mod_scans:
+            _send_scan(sc, key_up=False)
+        if mod_scans:
+            time.sleep(0.005)
+
+        for sc in main_scans:
+            _send_scan(sc, key_up=False)
+        time.sleep(max(0.012, hold_ms / 1000.0))
+        for sc in main_scans:
+            _send_scan(sc, key_up=True)
+
+        if mod_scans:
             time.sleep(0.004)
-
-        # Nhấn đồng thời tất cả các nốt trong nhóm trong 1 batch SendInput
-        _send_batch([(sc, vk, False) for sc, vk in main_pairs])
-        time.sleep(max(0.016, hold_ms / 1000.0))
-        _send_batch([(sc, vk, True) for sc, vk in main_pairs])
-
-        if mod_pairs:
-            time.sleep(0.003)
-            _send_batch([(sc, vk, True) for sc, vk in reversed(mod_pairs)])
-
-
-def tap_key_combo(combo: str, hold_ms: float = 28.0):
-    """Nhấn và nhả 1 phím hoặc tổ hợp phím (ví dụ 'q', 'shift+q')."""
-    _input_queue.put(([combo], hold_ms, 0.0))
-    return True
-
-
-def tap_chord(combos: list[str], hold_ms: float = 28.0, strum_ms: float = 4.0):
-    """Đưa hợp âm vào hàng đợi tuần tự để gửi chuẩn xác, không xung đột Shift."""
-    if not combos:
-        return
-    _input_queue.put((list(combos), hold_ms, strum_ms))
+            for sc in reversed(mod_scans):
+                _send_scan(sc, key_up=True)
 
 
 def _find_own_window() -> int:
