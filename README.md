@@ -2,7 +2,7 @@
   <img src="ui/assets/tboyy_logo.png" alt="TBoyy Logo" width="260" />
 </p>
 
-<h1 align="center">Nghịch Thủy Hàn • Cổ Cầm Auto Studio (21 &amp; 36 Phím)</h1>
+<h1 align="center">NTH_Auto_Piano • Tự Đánh Đàn Nghịch Thủy Hàn (21 &amp; 36 Phím)</h1>
 
 <p align="center">
   <b>Phát triển bởi TBOYSTUDIO - Nguyễn Đức Thuận</b><br/>
@@ -15,10 +15,10 @@
 
 | Nền tảng | Tệp cài đặt | Tải trực tiếp |
 | :--- | :--- | :--- |
-| **💻 Windows PC** | `NghichThuyHan_AutoPiano.exe` | [**⬇ Tải bản Windows (.exe)**](https://github.com/Boyythtb/nsh-auto-piano-pc/releases/latest/download/NghichThuyHan_AutoPiano.exe) |
-| **📱 Android / Tablet** | `NSH_CoCam_Auto_Android.apk` | [**⬇ Tải bản Android (.apk)**](https://github.com/Boyythtb/nsh-auto-piano-pc/releases/latest/download/NSH_CoCam_Auto_Android.apk) |
+| **💻 Windows PC** | `NTH_Auto_Piano.exe` | [**⬇ Tải bản Windows (.exe)**](https://github.com/Boyythtb/NTH_Auto_Piano/releases/latest/download/NTH_Auto_Piano.exe) |
+| **📱 Android / Tablet** | `NTH_Auto_Piano.apk` | [**⬇ Tải bản Android (.apk)**](https://github.com/Boyythtb/NTH_Auto_Piano/releases/latest/download/NTH_Auto_Piano.apk) |
 
-> Hoặc xem toàn bộ các phiên bản tại trang [**Releases**](https://github.com/Boyythtb/nsh-auto-piano-pc/releases/latest).
+> Hoặc xem toàn bộ các phiên bản tại trang [**Releases**](https://github.com/Boyythtb/NTH_Auto_Piano/releases/latest).
 
 ---
 
@@ -37,11 +37,11 @@
 ## 📖 Hướng Dẫn Nhanh
 
 ### 💻 Trên Windows PC
-1. Tải `NghichThuyHan_AutoPiano.exe` và mở trực tiếp (không cần cài đặt).
+1. Tải `NTH_Auto_Piano.exe` và mở trực tiếp (không cần cài đặt).
 2. Nếu vào game mà nhân vật không bấm phím: Đóng app, chuột phải vào file `.exe` → chọn **Run as administrator**.
 3. Nếu Windows SmartScreen hiện cảnh báo: Bấm **More info → Run anyway**.
 
 ### 📱 Trên Điện Thoại & Tablet Android
 1. Khi cài file `.apk`, nếu **Google Play Protect** chặn: Mở **CH Play → Ảnh đại diện → Play Protect → Bánh răng ⚙️ → Tắt tạm "Quét ứng dụng"** rồi cài đặt bình thường (cài xong bật lại).
-2. Mở app vào tab **⚙️ Quyền & Tọa Độ** để bật **Trợ năng (Accessibility)** và **Hiển thị trên ứng dụng khác**. *(Trên Android 13+, nếu nút Trợ năng bị khóa: vào Cài đặt → Ứng dụng → NSH Cổ Cầm Auto → dấu `⋮` góc trên phải → Cho phép cài đặt bị hạn chế).*
+2. Mở app vào tab **⚙️ Quyền & Tọa Độ** để bật **Trợ năng (Accessibility)** và **Hiển thị trên ứng dụng khác**. *(Trên Android 13+, nếu nút Trợ năng bị khóa: vào Cài đặt → Ứng dụng → NTH_Auto_Piano → dấu `⋮` góc trên phải → Cho phép cài đặt bị hạn chế).*
 3. Bấm **🎹 Bật Thanh Nổi**, mở game vào giao diện đàn → bấm **🎯 Căn chỉnh** kéo 2 vòng tròn cam khớp vào nốt **Cao-Đô** và **Thấp-Si** → bấm **Lưu Tọa Độ** và tận hưởng!

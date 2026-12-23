@@ -11,7 +11,7 @@ import webbrowser
 import webview
 
 APP_VERSION = "1.1.0"
-GITHUB_REPO = "Boyythtb/nsh-auto-piano-pc"
+GITHUB_REPO = "Boyythtb/NTH_Auto_Piano"
 
 from music_engine import (
     MusicPlayer,
@@ -546,7 +546,7 @@ def main():
     index_path = os.path.join(res_dir, "ui", "index.html")
     api = AutoPianoApi()
     window = webview.create_window(
-        title="Nghịch Thủy Hàn • Cổ Cầm Auto Studio | TBOYSTUDIO - Nguyễn Đức Thuận",
+        title="NTH_Auto_Piano | TBOYSTUDIO - Nguyễn Đức Thuận",
         url=index_path,
         js_api=api,
         width=1020,
