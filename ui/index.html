@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nghịch Thủy Hàn • Cổ Cầm Auto Studio | TBOYSTUDIO - Nguyễn Đức Thuận</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Subtle Pure-White Studio Backdrop -->
+  <div class="studio-bg"></div>
+
+  <!-- MINI FLOATING BAR MODE -->
+  <div id="miniBar" class="mini-bar hidden">
+    <div class="mini-top">
+      <div class="mini-brand">
+        <span class="mini-seal">琴</span>
+        <div class="mini-title-wrap">
+          <div id="miniSongTitle" class="mini-title">Chưa chọn bài nhạc</div>
+          <div id="miniTimeText" class="mini-time">0:00 / 0:00</div>
+        </div>
+      </div>
+      <div class="mini-actions">
+        <button id="btnMiniPrev" class="icon-btn" title="Bài trước">⏮</button>
+        <button id="btnMiniPlay" class="icon-btn icon-btn-dark" title="Phát / Tạm dừng (F9)">▶</button>
+        <button id="btnMiniNext" class="icon-btn" title="Bài tiếp">⏭</button>
+        <button id="btnMiniStop" class="icon-btn icon-btn-danger" title="Dừng (F10)">⏹</button>
+        <button id="btnExpandMini" class="btn btn-light btn-sm" title="Mở rộng giao diện">⤢ Mở rộng</button>
+      </div>
+    </div>
+    <div class="mini-progress-track">
+      <div id="miniProgressFill" class="mini-progress-fill" style="width: 0%"></div>
+    </div>
+  </div>
+
+  <!-- FULL DESKTOP STUDIO WORKSPACE -->
+  <div id="fullShell" class="workspace">
+    <div class="workspace-body">
+      <!-- LEFT GLASS SIDEBAR -->
+      <aside class="sidebar glass-panel">
+        <div class="sidebar-brand">
+          <img src="assets/tboyy_logo.png" alt="TBoyy Logo" class="brand-logo-img" />
+          <div class="brand-sub-row">
+            <span>CỔ CẦM STUDIO</span>
+            <span>• v1.1.0</span>
+          </div>
+        </div>
+
+        <nav class="side-nav">
+          <button class="tab-btn active" data-tab="player">
+            <span class="nav-ico">🎵</span> Diễn Tấu
+          </button>
+          <button class="tab-btn" data-tab="sheet">
+            <span class="nav-ico">📜</span> Sheet &amp; Mẫu
+          </button>
+          <button class="tab-btn" data-tab="keymap">
+            <span class="nav-ico">🎹</span> Cài Đặt 36 Phím
+          </button>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <div class="status-card">
+            <div class="status-head">
+              <span id="gameStatusBadge" class="pill pill-warn">
+                <i class="status-dot"></i> Đang tìm game...
+              </span>
+            </div>
+            <div class="status-meta-row">
+              <span id="adminBadge" class="pill pill-muted">User</span>
+              <button id="btnRefreshGame" class="btn-link" title="Quét lại cửa sổ game">↻ Quét lại</button>
+            </div>
+          </div>
+
+          <div class="sidebar-tools">
+            <button id="btnAlwaysOnTop" class="btn btn-light btn-full">📌 Ghim: Tắt</button>
+            <button id="btnMiniMode" class="btn btn-light btn-full">⤡ Thu gọn Mini Bar</button>
+            <button id="btnCheckUpdate" class="btn btn-light btn-full">🔄 Kiểm tra cập nhật</button>
+          </div>
+
+          <div class="sidebar-credit">
+            Nguyễn Đức Thuận
+          </div>
+        </div>
+      </aside>
+
+      <!-- MAIN STAGE -->
+      <div class="main-stage">
+        <!-- TAB 1: PLAYER & PLAYLIST & 36 KEYS -->
+        <main id="tab-player" class="tab-panel active">
+          <div class="stage-top-grid">
+            <!-- Left: Now Playing & Tuning -->
+            <section class="glass-panel now-playing-card">
+              <div class="card-top-row">
+                <div class="song-identity">
+                  <div id="discArt" class="disc-art">
+                    <div class="disc-inner">琴</div>
+                  </div>
+                  <div class="song-titles">
+                    <div class="eyebrow-row">
+                      <span class="label-sm">BÀI NHẠC ĐANG NẠP</span>
+                      <div id="eqBars" class="eq-bars">
+                        <span></span><span></span><span></span><span></span><span></span>
+                      </div>
+                    </div>
+                    <h2 id="songTitle">Chưa chọn bài nhạc</h2>
+                    <div id="songMeta" class="meta-text">Mở file .mid hoặc chọn bài ở tab Sheet</div>
+                  </div>
+                </div>
+                <button id="btnOpenMidi" class="btn btn-dark">+ Mở MIDI</button>
+              </div>
+
+              <div id="trackRow" class="track-row hidden">
+                <label for="trackSelect">Track:</label>
+                <select id="trackSelect"></select>
+              </div>
+
+              <div class="tuning-grid">
+                <div class="tune-box">
+                  <div class="tune-head">
+                    <span>Tốc độ</span>
+                    <strong id="speedVal">1.00x</strong>
+                  </div>
+                  <input id="speedRange" type="range" min="0.5" max="2.0" step="0.05" value="1.0" />
+                </div>
+
+                <div class="tune-box">
+                  <div class="tune-head">
+                    <span>Dịch Tông</span>
+                    <div>
+                      <strong id="transposeVal">0</strong>
+                      <button id="btnAutoTranspose" class="btn-mini">Auto C</button>
+                    </div>
+                  </div>
+                  <input id="transposeRange" type="range" min="-12" max="12" step="1" value="0" />
+                </div>
+              </div>
+
+              <div class="toggles-row">
+                <label class="toggle-item">
+                  <input id="chkAutoFocus" type="checkbox" checked />
+                  <span>Tự chuyển vào game</span>
+                </label>
+                <label class="toggle-item">
+                  <input id="chkAutoFold" type="checkbox" checked />
+                  <span>Gấp quãng tám (C3–B5)</span>
+                </label>
+              </div>
+            </section>
+
+            <!-- Right: Playlist Queue -->
+            <section class="glass-panel playlist-card">
+              <div class="section-head">
+                <h3>Danh Sách Phát</h3>
+                <div class="mini-toolbar">
+                  <button id="btnAddMidiPlaylist" class="btn btn-light btn-xs">+ MIDI</button>
+                  <button id="btnAddCurrentPlaylist" class="btn btn-light btn-xs" title="Thêm bài hiện tại">+ Bài này</button>
+                  <button id="btnRepeatMode" class="btn btn-light btn-xs active-pin">🔁</button>
+                  <button id="btnShuffleMode" class="btn btn-light btn-xs">🔀</button>
+                  <button id="btnClearPlaylist" class="btn btn-danger-soft btn-xs" title="Xóa hết">🗑</button>
+                </div>
+              </div>
+              <div id="playlistBox" class="playlist-list">
+                <div class="empty-state">Trống. Thêm file MIDI hoặc bài đang mở.</div>
+              </div>
+            </section>
+          </div>
+
+          <!-- Bottom Stage: 36-Key Guqin Board -->
+          <section class="glass-panel keyboard-card">
+            <div class="section-head">
+              <h3>Bàn Phím Cổ Cầm 36 Nốt <span class="sub-tag">Cao • Vừa • Thấp</span></h3>
+              <span class="meta-text">Click vào hạt ngọc để test phím vào game</span>
+            </div>
+            <div id="liveKeyboard" class="piano-36-grid"></div>
+          </section>
+        </main>
+
+        <!-- TAB 2: TEXT SHEET & SAMPLES -->
+        <main id="tab-sheet" class="tab-panel">
+          <div class="sheet-split-grid">
+            <section class="glass-panel sheet-editor-card">
+              <div class="section-head">
+                <h3>Soạn &amp; Dán Sheet Nhạc</h3>
+                <div class="bpm-box">
+                  <label for="sheetBpm">BPM:</label>
+                  <input id="sheetBpm" type="number" min="30" max="300" value="110" />
+                </div>
+              </div>
+
+              <p class="help-text">
+                Hỗ trợ: <b>Sheet Genshin</b> (<code>E....R..T..VA</code>), <b>Phím game</b> (<code>Q-M</code>, thêm <code>#</code>),
+                <b>Cổ Phổ</b> (<code>1-7</code>, cao <code>1'</code>, thấp <code>1.</code>), nghỉ bằng <code>.</code> hoặc <code>-</code>.
+              </p>
+
+              <input id="sheetTitleInput" class="text-input" type="text" placeholder="Tên bài nhạc..." value="Sheet Tự Nhập" />
+              <textarea id="sheetTextarea" rows="10" placeholder="Dán sheet nhạc vào đây..."></textarea>
+
+              <div class="sheet-footer">
+                <button id="btnLoadSheet" class="btn btn-light">✓ Nạp Sheet</button>
+                <button id="btnLoadAndPlaySheet" class="btn btn-dark">▶ Nạp &amp; Đánh Luôn</button>
+              </div>
+            </section>
+
+            <section class="glass-panel samples-card">
+              <div class="section-head">
+                <h3>Kho Bài Mẫu</h3>
+                <span class="meta-text">Bấm để nạp ngay</span>
+              </div>
+              <div id="sampleList" class="sample-grid"></div>
+            </section>
+          </div>
+        </main>
+
+        <!-- TAB 3: KEYMAP 36 KEYS -->
+        <main id="tab-keymap" class="tab-panel">
+          <section class="glass-panel keymap-card">
+            <div class="section-head">
+              <h3>Cấu Hình 36 Phím (Khớp Với Game)</h3>
+              <div class="preset-group">
+                <button class="btn btn-light btn-sm preset-btn" data-preset="shift">Shift + Phím</button>
+                <button class="btn btn-light btn-sm preset-btn" data-preset="ctrl">Ctrl + Phím</button>
+                <button class="btn btn-light btn-sm preset-btn" data-preset="21key">21 Phím (Làm tròn #)</button>
+              </div>
+            </div>
+            <p class="help-text">
+              Click vào bất kỳ ô nốt nào (đặc biệt <b>15 chấm xanh dương</b>) để gán phím máy tính theo mục <i>Cài đặt phím máy tính</i> trong game.
+            </p>
+            <div id="keymapEditor" class="piano-36-grid editor-mode"></div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- BOTTOM TRANSPORT DOCK -->
+    <footer class="transport-dock glass-panel">
+      <div class="dock-left">
+        <span class="hotkey-pill"><kbd>F9</kbd> Phát/Tạm dừng</span>
+        <span class="hotkey-pill"><kbd>F10</kbd> Dừng</span>
+      </div>
+
+      <div class="dock-center">
+        <div class="dock-btns">
+          <button id="btnPrevSong" class="icon-btn" title="Bài trước">⏮</button>
+          <button id="btnPlayPause" class="btn btn-dark btn-play-dock">▶ Bắt đầu (F9)</button>
+          <button id="btnNextSong" class="icon-btn" title="Bài tiếp theo">⏭</button>
+          <button id="btnStop" class="btn btn-danger-soft btn-sm">⏹ Dừng</button>
+        </div>
+        <div class="dock-progress">
+          <span id="timeCurrent" class="time-text">0:00</span>
+          <input id="seekBar" type="range" min="0" max="100" step="0.1" value="0" />
+          <span id="timeTotal" class="time-text">0:00</span>
+        </div>
+      </div>
+
+      <div class="dock-right">
+        <span>TBOYSTUDIO • Nguyễn Đức Thuận</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Key Capture Modal -->
+  <div id="keyModal" class="modal hidden">
+    <div class="modal-box glass-panel">
+      <h3 id="modalNoteTitle">Gán phím cho nốt C#4</h3>
+      <p class="meta-text">Nhấn tổ hợp phím trên bàn phím (hoặc nhập tay rồi bấm Lưu).</p>
+      <input id="modalKeyInput" class="text-input" type="text" placeholder="Ví dụ: shift+a hoặc 1" />
+      <div class="modal-actions">
+        <button id="btnModalCancel" class="btn btn-light">Hủy</button>
+        <button id="btnModalSave" class="btn btn-dark">Lưu Phím</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
