@@ -155,40 +155,47 @@ def tap_key_combo(combo: str, hold_ms: float = 28.0):
     return True
 
 
-def tap_chord(combos: list[str], hold_ms: float = 28.0):
-    """Nhấn hợp âm nhiều nốt gần như đồng thời, tách nhóm modifier để tránh dính Shift."""
+def tap_chord(combos: list[str], hold_ms: float = 20.0, strum_ms: float = 6.0):
+    """Nhấn hợp âm: tách luồng bất đồng bộ + rải nhẹ (strum) giúp game không nuốt phím và không trễ nhịp."""
     if not combos:
         return
     if len(combos) == 1:
-        tap_key_combo(combos[0], hold_ms=hold_ms)
+        threading.Thread(target=tap_key_combo, args=(combos[0], hold_ms), daemon=True).start()
         return
 
-    # Phân nhóm theo tổ hợp modifier để không bị lẫn phím thường với phím Shift
-    groups: dict[tuple[str, ...], list[int]] = {}
-    for c in combos:
-        mods, main_key = parse_key_combo(c)
-        if not main_key or main_key not in SCAN_CODES:
-            continue
-        key = tuple(mods)
-        groups.setdefault(key, []).append(SCAN_CODES[main_key])
+    def _run_chord():
+        # Phân nhóm theo tổ hợp modifier để không bị lẫn phím thường với phím Shift
+        groups: dict[tuple[str, ...], list[int]] = {}
+        for c in combos:
+            mods, main_key = parse_key_combo(c)
+            if not main_key or main_key not in SCAN_CODES:
+                continue
+            key = tuple(mods)
+            groups.setdefault(key, []).append(SCAN_CODES[main_key])
 
-    for mods, main_scans in groups.items():
-        mod_scans = [SCAN_CODES[m] for m in mods if m in SCAN_CODES]
-        for sc in mod_scans:
-            _send_scan(sc, key_up=False)
-        if mod_scans:
-            time.sleep(0.006)
+        for mods, main_scans in groups.items():
+            mod_scans = [SCAN_CODES[m] for m in mods if m in SCAN_CODES]
+            for sc in mod_scans:
+                _send_scan(sc, key_up=False)
+            if mod_scans:
+                time.sleep(0.005)
 
-        for sc in main_scans:
-            _send_scan(sc, key_up=False)
-        time.sleep(max(0.012, hold_ms / 1000.0))
-        for sc in main_scans:
-            _send_scan(sc, key_up=True)
+            for i, sc in enumerate(main_scans):
+                _send_scan(sc, key_up=False)
+                if strum_ms > 0 and i < len(main_scans) - 1:
+                    time.sleep(strum_ms / 1000.0)
 
-        if mod_scans:
-            time.sleep(0.005)
-            for sc in reversed(mod_scans):
+            time.sleep(max(0.012, hold_ms / 1000.0))
+
+            for sc in main_scans:
                 _send_scan(sc, key_up=True)
+
+            if mod_scans:
+                time.sleep(0.004)
+                for sc in reversed(mod_scans):
+                    _send_scan(sc, key_up=True)
+
+    threading.Thread(target=_run_chord, daemon=True).start()
 
 
 def _find_own_window() -> int:

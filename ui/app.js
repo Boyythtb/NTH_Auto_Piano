@@ -155,6 +155,15 @@ function onSongLoaded(res, isSheet = false) {
   document.getElementById("miniProgressFill").style.width = "0%";
   appState.suggestedTranspose = res.suggested_transpose || 0;
 
+  // Tự động áp dụng Auto Tông C để khớp 21/36 phím mượt nhất
+  const trRange = document.getElementById("transposeRange");
+  if (trRange) {
+    trRange.value = String(appState.suggestedTranspose);
+    document.getElementById("transposeVal").textContent =
+      appState.suggestedTranspose >= 0 ? `+${appState.suggestedTranspose}` : String(appState.suggestedTranspose);
+    window.pywebview.api.set_playback_options(null, appState.suggestedTranspose, null, null, null);
+  }
+
   const trackRow = document.getElementById("trackRow");
   const trackSel = document.getElementById("trackSelect");
   if (!isSheet && res.tracks && res.tracks.length > 1) {
