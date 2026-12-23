@@ -378,8 +378,8 @@ class MusicPlayer:
         self.transpose: int = 0
         self.auto_fold: bool = True
         self.auto_focus_game: bool = True
-        self.hold_ms: float = 28.0
-        self.max_polyphony: int = 3  # Giới hạn tối đa 3 nốt/nhịp để Cổ Cầm không bị rối & nuốt phím
+        self.hold_ms: float = 18.0
+        self.max_polyphony: int = 2  # Mặc định tối đa 2 nốt (Giai điệu + 1 đệm) giúp Cổ Cầm sạch & không loạn
 
         self._state: str = "stopped"  # 'stopped', 'playing', 'paused'
         self._position_sec: float = 0.0
@@ -501,7 +501,11 @@ class MusicPlayer:
 
             target_t, midi_list = groups[idx]
             if self._position_sec >= target_t:
-                # Sắp xếp từ cao xuống thấp để ưu tiên giữ giai điệu chính (nốt cao) + tối đa 2 nốt đệm
+                # Tự động điều chỉnh số nốt theo mật độ nhịp: đoạn chạy nhanh (<140ms) chỉ giữ 1 nốt giai điệu chính
+                next_gap = (groups[idx + 1][0] - target_t) if idx + 1 < len(groups) else 1.0
+                limit = 1 if next_gap < 0.14 else self.max_polyphony
+
+                # Sắp xếp từ cao xuống thấp để luôn giữ nốt giai điệu chính
                 sorted_midis = sorted(set(midi_list), reverse=True)
                 combos = []
                 active_midis = []
@@ -510,11 +514,11 @@ class MusicPlayer:
                     if combo and combo not in combos:
                         combos.append(combo)
                         active_midis.append(mapped_m)
-                        if len(combos) >= self.max_polyphony:
+                        if len(combos) >= limit:
                             break
 
                 if combos:
-                    tap_chord(combos, hold_ms=self.hold_ms, strum_ms=3.0)
+                    tap_chord(combos, hold_ms=self.hold_ms, strum_ms=0.0)
 
                 self._emit_progress(active_midis)
                 last_ui_emit = now_wall

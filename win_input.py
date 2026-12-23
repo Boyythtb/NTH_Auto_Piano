@@ -164,6 +164,28 @@ _worker_thread = threading.Thread(target=_input_worker, daemon=True)
 _worker_thread.start()
 
 
+def _send_batch(events: list[tuple[int, int, bool]]):
+    """Gửi nhiều phím cùng lúc trong 1 lần gọi Win32 SendInput (độ trễ < 0.1ms)."""
+    if not events:
+        return
+    arr = (INPUT * len(events))()
+    for i, (scan_code, vk, key_up) in enumerate(events):
+        flags = KEYEVENTF_SCANCODE | (KEYEVENTF_KEYUP if key_up else 0)
+        arr[i] = INPUT(
+            type=INPUT_KEYBOARD,
+            union=_INPUT_UNION(
+                ki=KEYBDINPUT(
+                    wVk=vk,
+                    wScan=scan_code,
+                    dwFlags=flags,
+                    time=0,
+                    dwExtraInfo=None,
+                )
+            ),
+        )
+    user32.SendInput(len(events), arr, ctypes.sizeof(INPUT))
+
+
 def _execute_chord_sync(combos: list[str], hold_ms: float, strum_ms: float):
     groups: dict[tuple[str, ...], list[tuple[int, int]]] = {}
     for c in combos:
@@ -175,25 +197,18 @@ def _execute_chord_sync(combos: list[str], hold_ms: float, strum_ms: float):
 
     for mods, main_pairs in groups.items():
         mod_pairs = [(SCAN_CODES[m], VK_MAP.get(m, 0)) for m in mods if m in SCAN_CODES]
-        for sc, vk in mod_pairs:
-            _send_scan(sc, key_up=False, vk=vk)
         if mod_pairs:
-            time.sleep(0.010)
+            _send_batch([(sc, vk, False) for sc, vk in mod_pairs])
+            time.sleep(0.004)
 
-        for i, (sc, vk) in enumerate(main_pairs):
-            _send_scan(sc, key_up=False, vk=vk)
-            if strum_ms > 0 and i < len(main_pairs) - 1:
-                time.sleep(strum_ms / 1000.0)
-
-        time.sleep(max(0.022, hold_ms / 1000.0))
-
-        for sc, vk in main_pairs:
-            _send_scan(sc, key_up=True, vk=vk)
+        # Nhấn đồng thời tất cả các nốt trong nhóm trong 1 batch SendInput
+        _send_batch([(sc, vk, False) for sc, vk in main_pairs])
+        time.sleep(max(0.016, hold_ms / 1000.0))
+        _send_batch([(sc, vk, True) for sc, vk in main_pairs])
 
         if mod_pairs:
-            time.sleep(0.008)
-            for sc, vk in reversed(mod_pairs):
-                _send_scan(sc, key_up=True, vk=vk)
+            time.sleep(0.003)
+            _send_batch([(sc, vk, True) for sc, vk in reversed(mod_pairs)])
 
 
 def tap_key_combo(combo: str, hold_ms: float = 28.0):
