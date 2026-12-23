@@ -181,20 +181,23 @@ def _extract_notes_from_track(
 
 
 def suggest_best_transpose(midi_notes: list[int]) -> int:
-    """Tìm độ dịch tông (-11..+12) khớp nhiều nốt tự nhiên C Major và tầm C3-B5 nhất."""
+    """Tìm độ dịch tông (-6..+6) giữ tối đa nốt trong tầm C3-B5 (không gập ngược giai điệu) và khớp phím trắng."""
     if not midi_notes:
         return 0
     best_shift = 0
     best_score = -10**9
-    for shift in range(-11, 13):
+    for shift in range(-6, 7):
         score = 0
         for m in midi_notes:
             nm = m + shift
             if 48 <= nm <= 83:
-                score += 2
+                score += 5
+            elif nm > 83:
+                score -= 8
+            else:
+                score -= 2
             if (nm % 12) in NATURAL_PCS:
                 score += 3
-        # Ưu tiên dịch nhỏ nếu điểm bằng nhau
         if score > best_score or (score == best_score and abs(shift) < abs(best_shift)):
             best_score = score
             best_shift = shift
